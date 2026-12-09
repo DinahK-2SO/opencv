@@ -55,17 +55,18 @@ struct range_nfd {
 
 static const uint32_t MAX_CODEPOINTS = 0x110000;
 
-struct unicode_flag_range {
+template<typename Value>
+struct unicode_entry {
     uint32_t first;
-    uint16_t second;
+    Value second;
 };
-extern const std::initializer_list<unicode_flag_range> unicode_ranges_flags;
+extern const std::initializer_list<unicode_entry<uint16_t>> unicode_ranges_flags;
 extern const std::unordered_set<uint32_t> unicode_set_whitespace;
-extern const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase;
-extern const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase;
+extern const std::initializer_list<unicode_entry<uint32_t>> unicode_map_lowercase;
+extern const std::initializer_list<unicode_entry<uint32_t>> unicode_map_uppercase;
 extern const std::initializer_list<range_nfd> unicode_ranges_nfd;
 // Spacing (Mc) and enclosing (Me) marks, i.e. \p{M} minus \p{Mn}.
-extern const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_ranges_spacing_mark;
+extern const std::initializer_list<unicode_entry<uint32_t>> unicode_ranges_spacing_mark;
 
 }}
 #endif
