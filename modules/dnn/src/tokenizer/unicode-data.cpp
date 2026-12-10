@@ -10,7 +10,8 @@
 
 namespace cv { namespace dnn {
 
-const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags = {  // start, flags // last=next_start-1
+// Constant-initialize the backing arrays while retaining the external list declarations.
+static constexpr std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags_storage = {  // start, flags // last=next_start-1
 {0x000000, 0x0080},
 {0x000020, 0x0008},
 {0x000021, 0x0020},
@@ -2285,6 +2286,7 @@ const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags 
 {0x10FFFE, 0x0001},
 {0x110000, 0x0000},
 };
+const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags = unicode_ranges_flags_storage;
 
 const std::unordered_set<uint32_t> unicode_set_whitespace = {
 0x000009,
@@ -2315,7 +2317,7 @@ const std::unordered_set<uint32_t> unicode_set_whitespace = {
 };
 
 // list is always in ascending order, to enable binary search
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase = {
+static constexpr std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase_storage = {
 {0x000041, 0x000061},
 {0x000042, 0x000062},
 {0x000043, 0x000063},
@@ -3750,9 +3752,10 @@ const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase
 {0x01E920, 0x01E942},
 {0x01E921, 0x01E943},
 };
+const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase = unicode_map_lowercase_storage;
 
 // list is always in ascending order, to enable binary search
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase = {
+static constexpr std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase_storage = {
 {0x000061, 0x000041},
 {0x000062, 0x000042},
 {0x000063, 0x000043},
@@ -5204,6 +5207,7 @@ const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase
 {0x01E942, 0x01E920},
 {0x01E943, 0x01E921},
 };
+const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase = unicode_map_uppercase_storage;
 
 const std::initializer_list<range_nfd> unicode_ranges_nfd = {  // start, last, nfd
 {0x000000, 0x000000, 0x000000},
