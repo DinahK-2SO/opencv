@@ -194,14 +194,11 @@ protected:
 
     typedef void (ONNXImporter2::*ONNXImporterNodeParser)(LayerParams& layerParams, const opencv_onnx::NodeProto& node_proto);
     typedef std::map<std::string, ONNXImporterNodeParser> DispatchMap;
-    typedef std::map<std::string, DispatchMap> DomainDispatchMap;
-
-    DomainDispatchMap domain_dispatch_map;
     std::string getLayerTypeDomain(const opencv_onnx::NodeProto& node_proto);
     const DispatchMap& getDispatchMap(const opencv_onnx::NodeProto& node_proto);
-    void buildDispatchMap_ONNX_AI();
-    void buildDispatchMap_ONNX_AI_PREVIEW();
-    void buildDispatchMap_COM_MICROSOFT();
+    static DispatchMap buildDispatchMap_ONNX_AI();
+    static DispatchMap buildDispatchMap_ONNX_AI_PREVIEW();
+    static DispatchMap buildDispatchMap_COM_MICROSOFT();
 
     // Domain: 'ai.onnx' (default)
     // URL: https://github.com/onnx/onnx/blob/master/docs/Operators.md
@@ -712,10 +709,6 @@ void ONNXImporter2::parseOperatorSet()
             CV_LOG_INFO(NULL, "DNN/ONNX: found opset[" << i << "]: domain='" << domain_key << "' version=" << version);
         }
     }
-    buildDispatchMap_ONNX_AI();
-    buildDispatchMap_ONNX_AI_PREVIEW();
-    buildDispatchMap_COM_MICROSOFT();
-
 }
 
 /*static bool ifInt8Output(const String& layerType)
@@ -1135,15 +1128,27 @@ std::string ONNXImporter2::getLayerTypeDomain(const opencv_onnx::NodeProto& node
 
 const ONNXImporter2::DispatchMap& ONNXImporter2::getDispatchMap(const opencv_onnx::NodeProto& node_proto)
 {
-    static DispatchMap empty_map;
-    const std::string& layer_type_domain = getLayerTypeDomain(node_proto);
-    auto it = domain_dispatch_map.find(layer_type_domain);
-    if (it == domain_dispatch_map.end())
-    {
+    static const DispatchMap empty_map;
+    if (onnx_opset_map.empty())
         return empty_map;
-    }
 
-    return it->second;
+    const std::string& layer_type_domain = getLayerTypeDomain(node_proto);
+    if (layer_type_domain == str_domain_ai_onnx)
+    {
+        static const DispatchMap dispatch = buildDispatchMap_ONNX_AI();
+        return dispatch;
+    }
+    if (layer_type_domain == str_domain_ai_onnx_preview)
+    {
+        static const DispatchMap dispatch = buildDispatchMap_ONNX_AI_PREVIEW();
+        return dispatch;
+    }
+    if (layer_type_domain == str_domain_com_microsoft)
+    {
+        static const DispatchMap dispatch = buildDispatchMap_COM_MICROSOFT();
+        return dispatch;
+    }
+    return empty_map;
 }
 
 std::string ONNXImporter2::extractNodeName(const opencv_onnx::NodeProto& node_proto)
@@ -3796,7 +3801,7 @@ void ONNXImporter2::parseRoiAlign(LayerParams& layerParams, const opencv_onnx::N
 
 // Domain: ai.onnx (default)
 // URL: https://github.com/onnx/onnx/blob/master/docs/Operators.md
-void ONNXImporter2::buildDispatchMap_ONNX_AI()
+ONNXImporter2::DispatchMap ONNXImporter2::buildDispatchMap_ONNX_AI()
 {
     DispatchMap dispatch;
 
@@ -3945,7 +3950,7 @@ void ONNXImporter2::buildDispatchMap_ONNX_AI()
     for (const auto& entry : entries)
         dispatch[entry.name] = entry.parser;
 
-    std::vector<std::string> simpleLayers {
+    static constexpr const char* simpleLayers[] = {
         "Acos", "Acosh", "Asin", "Asinh", "Atan", "Atanh", "Ceil", "Celu", "Cos",
         "Cosh", "Erf", "Exp", "Floor", "HardSigmoid", "HardSwish",
         "Identity", "Log", "Not", "Round", "Reciprocal", "Selu", "Sign", "Sigmoid", "Sin", "Sinh",
@@ -3977,20 +3982,20 @@ void ONNXImporter2::buildDispatchMap_ONNX_AI()
     dispatch["LinearAttention"] = &ONNXImporter2::parseLinearAttention;
     dispatch["SkipSimplifiedLayerNormalization"] = &ONNXImporter2::parseSkipSimplifiedLayerNorm;
 
-    domain_dispatch_map[str_domain_ai_onnx] = dispatch;
+    return dispatch;
 }
 
 // Domain: ai.onnx.preview
-void ONNXImporter2::buildDispatchMap_ONNX_AI_PREVIEW()
+ONNXImporter2::DispatchMap ONNXImporter2::buildDispatchMap_ONNX_AI_PREVIEW()
 {
     DispatchMap dispatch;
     dispatch["FlexAttention"] = &ONNXImporter2::parseFlexAttention;
-    domain_dispatch_map[str_domain_ai_onnx_preview] = dispatch;
+    return dispatch;
 }
 
 // Domain: com.microsoft
 // URL: https://github.com/microsoft/onnxruntime/blob/master/docs/ContribOperators.md
-void ONNXImporter2::buildDispatchMap_COM_MICROSOFT()
+ONNXImporter2::DispatchMap ONNXImporter2::buildDispatchMap_COM_MICROSOFT()
 {
     DispatchMap dispatch;
 
@@ -4012,7 +4017,7 @@ void ONNXImporter2::buildDispatchMap_COM_MICROSOFT()
     dispatch["GatherBlockQuantized"] = &ONNXImporter2::parseGatherBlockQuantized;
     dispatch["RotaryEmbedding"] = &ONNXImporter2::parseRotaryEmbeddingMS;
 
-    domain_dispatch_map[str_domain_com_microsoft] = dispatch;
+    return dispatch;
 }
 
 
