@@ -233,6 +233,11 @@ set_property(TARGET jpeg12-static PROPERTY COMPILE_FLAGS
 add_library(jpeg16-static OBJECT ${JPEG16_SOURCES})
 set_property(TARGET jpeg16-static PROPERTY COMPILE_FLAGS
   "-DBITS_IN_JSAMPLE=16")
+if(_ocv_world_clang_cl_pch AND BUILD_SHARED_LIBS AND CMAKE_BUILD_TYPE STREQUAL "Release"
+    AND CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+  cmake_language(DEFER DIRECTORY "${OpenCV_SOURCE_DIR}" CALL ocv_add_private_clang_cl_pch jpeg12-static C src/jinclude.h)
+  cmake_language(DEFER DIRECTORY "${OpenCV_SOURCE_DIR}" CALL ocv_add_private_clang_cl_pch jpeg16-static C src/jinclude.h)
+endif()
 add_library(${JPEG_LIBRARY} STATIC ${JPEG_SOURCES} ${SIMD_TARGET_OBJECTS}
   ${SIMD_OBJS} $<TARGET_OBJECTS:jpeg12-static>
   $<TARGET_OBJECTS:jpeg16-static>)
