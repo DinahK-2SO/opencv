@@ -41,6 +41,7 @@
 
 
 #include <cstdint>
+#include <initializer_list>
 #include <vector>
 #include <unordered_map>
 #include <unordered_set>
