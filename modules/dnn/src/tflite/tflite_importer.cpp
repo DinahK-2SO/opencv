@@ -58,8 +58,8 @@ private:
     typedef void (TFLiteImporter::*TFLiteImporterNodeParser)(const Operator&, const std::string&, LayerParams&);
     typedef std::map<std::string, TFLiteImporterNodeParser> DispatchMap;
 
-    const DispatchMap dispatch;
-    static DispatchMap buildDispatchMap();
+    const DispatchMap& dispatch;
+    static const DispatchMap& getDispatchMap();
 
     void parseConvolution(const Operator& op, const std::string& opcode, LayerParams& layerParams);
     void parseDWConvolution(const Operator& op, const std::string& opcode, LayerParams& layerParams);
@@ -158,7 +158,7 @@ Mat TFLiteImporter::parseTensor(const Tensor& tensor)
 }
 
 TFLiteImporter::TFLiteImporter(Net& dstNet, const char* modelBuffer, size_t bufSize, bool newEngine)
-    : newEngine(newEngine), dstNet(dstNet), dispatch(buildDispatchMap())
+    : newEngine(newEngine), dstNet(dstNet), dispatch(getDispatchMap())
 {
     flatbuffers::Verifier verifier((const uint8_t*)modelBuffer, bufSize);
     if (!VerifyModelBuffer(verifier)) {
@@ -437,12 +437,8 @@ void TFLiteImporter::populateNet()
     }
 }
 
-TFLiteImporter::DispatchMap TFLiteImporter::buildDispatchMap()
+const TFLiteImporter::DispatchMap& TFLiteImporter::getDispatchMap()
 {
-    static DispatchMap dispatch;
-    if (!dispatch.empty())
-        return dispatch;
-
     static constexpr struct {
         const char* name;
         TFLiteImporterNodeParser parser;
@@ -501,8 +497,12 @@ TFLiteImporter::DispatchMap TFLiteImporter::buildDispatchMap()
         {"SIGN", &TFLiteImporter::parseSign},
         {"TRANSPOSE_CONV", &TFLiteImporter::parseTransposeConv},
     };
-    for (const auto& entry : entries)
-        dispatch[entry.name] = entry.parser;
+    static const DispatchMap dispatch = [] {
+        DispatchMap result;
+        for (const auto& entry : entries)
+            result.emplace(entry.name, entry.parser);
+        return result;
+    }();
     return dispatch;
 }
 
