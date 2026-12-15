@@ -12,6 +12,13 @@ set(sample_pnplib
 
 ocv_include_modules_recurse(${OPENCV_CPP_SAMPLES_REQUIRED_DEPS})
 
+if(WIN32 AND CV_CLANG_CL AND BUILD_SHARED_LIBS AND BUILD_opencv_world AND CMAKE_GENERATOR STREQUAL "Ninja"
+    AND CMAKE_BUILD_TYPE STREQUAL "Release")
+  add_library(${target}pnp_objects OBJECT ${sample_pnplib})
+  ocv_target_link_libraries(${target}pnp_objects PRIVATE ${OPENCV_LINKER_LIBS} ${OPENCV_CPP_SAMPLES_REQUIRED_DEPS})
+  set(sample_pnplib $<TARGET_OBJECTS:${target}pnp_objects>)
+endif()
+
 add_executable( ${target}pnp_registration ${sample_dir}main_registration.cpp ${sample_pnplib} )
 add_executable( ${target}pnp_detection ${sample_dir}main_detection.cpp ${sample_pnplib} )
 
