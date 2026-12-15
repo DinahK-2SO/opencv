@@ -620,8 +620,8 @@ static bool nfd_range_first_greater(uint32_t value, const range_nfd & range) {
 uint32_t unicode_tolower(uint32_t cpt) {
     // binary search
     auto it = std::lower_bound(unicode_map_lowercase.begin(), unicode_map_lowercase.end(), cpt,
-        [](const std::pair<uint32_t, uint32_t> & pair, uint32_t value) {
-            return pair.first < value;
+        [](const auto& entry, uint32_t value) {
+            return entry.first < value;
         });
     if (it != unicode_map_lowercase.end() && it->first == cpt) {
         return it->second;
@@ -662,7 +662,7 @@ static bool nfd_tail_is_all_marks(uint32_t cpt) {
 bool unicode_cpt_is_spacing_mark(uint32_t cpt) {
     auto it = std::upper_bound(unicode_ranges_spacing_mark.begin(),
         unicode_ranges_spacing_mark.end(), cpt,
-        [](uint32_t value, const std::pair<uint32_t, uint32_t> & range) {
+        [](uint32_t value, const auto& range) {
             return value < range.first;
         });
     if (it == unicode_ranges_spacing_mark.begin()) {
