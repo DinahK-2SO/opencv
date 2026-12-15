@@ -3800,115 +3800,150 @@ void ONNXImporter2::buildDispatchMap_ONNX_AI()
 {
     DispatchMap dispatch;
 
-    dispatch["ArgMax"] = dispatch["ArgMin"] = &ONNXImporter2::parseArgMinMax;
-    dispatch["MaxUnpool"] = &ONNXImporter2::parseMaxUnpool;
-    dispatch["MaxPool"] = &ONNXImporter2::parseMaxPool;
-    dispatch["AveragePool"] = &ONNXImporter2::parseAveragePool;
-    dispatch["GlobalAveragePool"] = dispatch["GlobalMaxPool"] = &ONNXImporter2::parseGlobalPool;
-    dispatch["LpPool"] = &ONNXImporter2::parseLpPool;
-    dispatch["ReduceMax"] = dispatch["ReduceMin"] = dispatch["ReduceMean"] = dispatch["ReduceSum"] =
-            dispatch["ReduceSumSquare"] = dispatch["ReduceProd"] = dispatch["ReduceL1"] =
-            dispatch["ReduceL2"] = dispatch["ReduceLogSum"] = dispatch["ReduceLogSumExp"] = &ONNXImporter2::parseReduce;
-    dispatch["Slice"] = &ONNXImporter2::parseSlice;
-    dispatch["Split"] = &ONNXImporter2::parseSplit;
-    dispatch["Neg"] = &ONNXImporter2::parseNeg;
-    dispatch["Constant"] = &ONNXImporter2::parseConstant;
-    dispatch["LSTM"] = &ONNXImporter2::parseLSTM;
-    dispatch["GRU"] = &ONNXImporter2::parseGRU;
-    dispatch["RNN"] = &ONNXImporter2::parseRNN;
-    dispatch["ImageScaler"] = &ONNXImporter2::parseImageScaler;
-    dispatch["Clip"] = &ONNXImporter2::parseClip;
-    dispatch["LeakyRelu"] = &ONNXImporter2::parseLeakyRelu;
-    dispatch["Relu"] = &ONNXImporter2::parseRelu;
-    dispatch["Elu"] = &ONNXImporter2::parseElu;
-    dispatch["Tanh"] = &ONNXImporter2::parseTanh;
-    dispatch["Abs"] = &ONNXImporter2::parseAbs;
-    dispatch["PRelu"] = &ONNXImporter2::parsePRelu;
-    dispatch["NonZero"] = &ONNXImporter2::parseNonZero;
-    dispatch["ImageDecoder"] = &ONNXImporter2::parseImageDecoder;
-    dispatch["LpNormalization"] = &ONNXImporter2::parseLpNormalization;
-    dispatch["LRN"] = &ONNXImporter2::parseLRN;
-    dispatch["InstanceNormalization"] = &ONNXImporter2::parseInstanceNormalization;
-    dispatch["BatchNormalization"] = &ONNXImporter2::parseBatchNormalization;
-    dispatch["Gemm"] = &ONNXImporter2::parseGemm;
-    dispatch["MatMul"] = &ONNXImporter2::parseMatMul;
-    dispatch["Conv"] = &ONNXImporter2::parseConv;
-    dispatch["ConvTranspose"] = &ONNXImporter2::parseConvTranspose;
-    dispatch["Transpose"] = &ONNXImporter2::parseTranspose;
-    dispatch["Squeeze"] = &ONNXImporter2::parseSqueeze;
-    dispatch["Flatten"] = &ONNXImporter2::parseFlatten;
-    dispatch["Unsqueeze"] = &ONNXImporter2::parseUnsqueeze;
-    dispatch["Expand"] = &ONNXImporter2::parseExpand;
-    dispatch["Reshape"] = &ONNXImporter2::parseReshape;
-    dispatch["Pad"] = &ONNXImporter2::parsePad;
-    dispatch["Shape"] = &ONNXImporter2::parseShape;
-    dispatch["Cast"] = &ONNXImporter2::parseCast2;
-    dispatch["CastLike"] = &ONNXImporter2::parseCastLike;
-    dispatch["ConstantFill"] = dispatch["ConstantOfShape"] = &ONNXImporter2::parseConstantOfShape;
-    dispatch["Gather"] = &ONNXImporter2::parseGather;
-    dispatch["GatherElements"] = &ONNXImporter2::parseGatherElements;
-    dispatch["Concat"] = &ONNXImporter2::parseConcat;
-    dispatch["Loop"] = &ONNXImporter2::parseLoop;
-    dispatch["Scan"] = &ONNXImporter2::parseScan;
-    dispatch["If"] = &ONNXImporter2::parseIf;
-    dispatch["Resize"] = &ONNXImporter2::parseResize2;
-    dispatch["Size"] = &ONNXImporter2::parseSize;
-    dispatch["Compress"] = &ONNXImporter2::parseCompress;
-    dispatch["Col2Im"] = &ONNXImporter2::parseCol2Im;
-    dispatch["Unique"] = &ONNXImporter2::parseUnique;
-    dispatch["Trilu"] = &ONNXImporter2::parseTrilu;
-    dispatch["IsNaN"] = &ONNXImporter2::parseIsNaN;
-    dispatch["IsInf"] = &ONNXImporter2::parseIsInf;
-    dispatch["CenterCropPad"] = &ONNXImporter2::parseCenterCropPad;
-    dispatch["OneHot"] = &ONNXImporter2::parseOneHot;
-    dispatch["DFT"] = &ONNXImporter2::parseDFT;
-    dispatch["Det"] = &ONNXImporter2::parseDet;
-    dispatch["BitCast"] = &ONNXImporter2::parseBitCast;
-    dispatch["EyeLike"] = &ONNXImporter2::parseEyeLike;
-    dispatch["ReverseSequence"] = &ONNXImporter2::parseReverseSequence;
-    dispatch["BlackmanWindow"] = &ONNXImporter2::parseBlackmanWindow;
-    dispatch["HannWindow"] = &ONNXImporter2::parseHannWindow;
-    dispatch["HammingWindow"] = &ONNXImporter2::parseHammingWindow;
-    dispatch["MelWeightMatrix"] = &ONNXImporter2::parseMelWeightMatrix;
-    dispatch["GridSample"] = &ONNXImporter2::parseGridSample;
-    dispatch["DeformConv"] = &ONNXImporter2::parseDeformConv;
-    dispatch["AffineGrid"] = &ONNXImporter2::parseAffineGrid;
-    dispatch["RoiAlign"] = &ONNXImporter2::parseRoiAlign;
-    dispatch["Upsample"] = &ONNXImporter2::parseUpsample;
-    dispatch["BitShift"] = &ONNXImporter2::parseBitShift;
-    dispatch["TensorScatter"] = &ONNXImporter2::parseTensorScatter;
-    dispatch["BitwiseAnd"] = &ONNXImporter2::parseBitwise;
-    dispatch["BitwiseOr"] = &ONNXImporter2::parseBitwise;
-    dispatch["BitwiseXor"] = &ONNXImporter2::parseBitwise;
-    dispatch["BitwiseNot"] = &ONNXImporter2::parseBitwiseNot;
-    dispatch["NonMaxSuppression"] = &ONNXImporter2::parseNonMaxSuppression;
-    dispatch["Hardmax"] = &ONNXImporter2::parseSoftMax;
-    dispatch["SoftMax"] = dispatch["Softmax"] = dispatch["LogSoftmax"] = &ONNXImporter2::parseSoftMax;
-    dispatch["DetectionOutput"] = &ONNXImporter2::parseDetectionOutput;
-    dispatch["PriorBox"] = &ONNXImporter2::parsePriorBox;
-    dispatch["CumSum"] = &ONNXImporter2::parseCumSum;
-    dispatch["CumProd"] = &ONNXImporter2::parseCumProd;
-    dispatch["SpaceToDepth"] = dispatch["DepthToSpace"] = &ONNXImporter2::parseDepthSpaceOps;
-    dispatch["ScatterElements"] = dispatch["Scatter"] = dispatch["ScatterND"] = &ONNXImporter2::parseScatter;
-    dispatch["Tile"] = &ONNXImporter2::parseTile;
-    dispatch["LayerNormalization"] = &ONNXImporter2::parseLayerNorm;
-    dispatch["GroupNormalization"] = &ONNXImporter2::parseInstanceNormalization;
-    dispatch["RMSNormalization"] = dispatch["SimplifiedLayerNormalization"] = &ONNXImporter2::parseRMSNormalization;
-    dispatch["RotaryEmbedding"] = &ONNXImporter2::parseRotaryEmbedding;
-    dispatch["NegativeLogLikelihoodLoss"] = &ONNXImporter2::parseNegativeLogLikelihoodLoss;
-    dispatch["SoftmaxCrossEntropyLoss"]   = &ONNXImporter2::parseSoftmaxCrossEntropyLoss;
-    dispatch["SDPA"] = &ONNXImporter2::parseSDPA;
-
-    dispatch["Equal"] = dispatch["Greater"] = dispatch["Less"] = dispatch["Pow"] = dispatch["Add"] =
-            dispatch["Sub"] = dispatch["Mul"] = dispatch["Div"] = dispatch["GreaterOrEqual"] =
-            dispatch["LessOrEqual"] = dispatch["Mod"] = dispatch["And"] = dispatch["Or"] = dispatch["Xor"] = &ONNXImporter2::parseElementWise;
-
-    dispatch["Sum"] = dispatch["Min"] = dispatch["Max"] = dispatch["Mean"] = &ONNXImporter2::parseElementWise;
-    dispatch["Where"] = &ONNXImporter2::parseElementWise;
-    dispatch["Range"] = &ONNXImporter2::parseRange;
-    dispatch["Einsum"] = &ONNXImporter2::parseEinsum;
-    dispatch["TopK"] = &ONNXImporter2::parseTopK2;
-    dispatch["RandomNormalLike"] = &ONNXImporter2::parseRandomNormalLike;
+    static constexpr struct {
+        const char* name;
+        ONNXImporterNodeParser parser;
+    } entries[] = {
+        {"ArgMin", &ONNXImporter2::parseArgMinMax},
+        {"ArgMax", &ONNXImporter2::parseArgMinMax},
+        {"MaxUnpool", &ONNXImporter2::parseMaxUnpool},
+        {"MaxPool", &ONNXImporter2::parseMaxPool},
+        {"AveragePool", &ONNXImporter2::parseAveragePool},
+        {"GlobalMaxPool", &ONNXImporter2::parseGlobalPool},
+        {"GlobalAveragePool", &ONNXImporter2::parseGlobalPool},
+        {"LpPool", &ONNXImporter2::parseLpPool},
+        {"ReduceLogSumExp", &ONNXImporter2::parseReduce},
+        {"ReduceLogSum", &ONNXImporter2::parseReduce},
+        {"ReduceL2", &ONNXImporter2::parseReduce},
+        {"ReduceL1", &ONNXImporter2::parseReduce},
+        {"ReduceProd", &ONNXImporter2::parseReduce},
+        {"ReduceSumSquare", &ONNXImporter2::parseReduce},
+        {"ReduceSum", &ONNXImporter2::parseReduce},
+        {"ReduceMean", &ONNXImporter2::parseReduce},
+        {"ReduceMin", &ONNXImporter2::parseReduce},
+        {"ReduceMax", &ONNXImporter2::parseReduce},
+        {"Slice", &ONNXImporter2::parseSlice},
+        {"Split", &ONNXImporter2::parseSplit},
+        {"Neg", &ONNXImporter2::parseNeg},
+        {"Constant", &ONNXImporter2::parseConstant},
+        {"LSTM", &ONNXImporter2::parseLSTM},
+        {"GRU", &ONNXImporter2::parseGRU},
+        {"RNN", &ONNXImporter2::parseRNN},
+        {"ImageScaler", &ONNXImporter2::parseImageScaler},
+        {"Clip", &ONNXImporter2::parseClip},
+        {"LeakyRelu", &ONNXImporter2::parseLeakyRelu},
+        {"Relu", &ONNXImporter2::parseRelu},
+        {"Elu", &ONNXImporter2::parseElu},
+        {"Tanh", &ONNXImporter2::parseTanh},
+        {"Abs", &ONNXImporter2::parseAbs},
+        {"PRelu", &ONNXImporter2::parsePRelu},
+        {"NonZero", &ONNXImporter2::parseNonZero},
+        {"ImageDecoder", &ONNXImporter2::parseImageDecoder},
+        {"LpNormalization", &ONNXImporter2::parseLpNormalization},
+        {"LRN", &ONNXImporter2::parseLRN},
+        {"InstanceNormalization", &ONNXImporter2::parseInstanceNormalization},
+        {"BatchNormalization", &ONNXImporter2::parseBatchNormalization},
+        {"Gemm", &ONNXImporter2::parseGemm},
+        {"MatMul", &ONNXImporter2::parseMatMul},
+        {"Conv", &ONNXImporter2::parseConv},
+        {"ConvTranspose", &ONNXImporter2::parseConvTranspose},
+        {"Transpose", &ONNXImporter2::parseTranspose},
+        {"Squeeze", &ONNXImporter2::parseSqueeze},
+        {"Flatten", &ONNXImporter2::parseFlatten},
+        {"Unsqueeze", &ONNXImporter2::parseUnsqueeze},
+        {"Expand", &ONNXImporter2::parseExpand},
+        {"Reshape", &ONNXImporter2::parseReshape},
+        {"Pad", &ONNXImporter2::parsePad},
+        {"Shape", &ONNXImporter2::parseShape},
+        {"Cast", &ONNXImporter2::parseCast2},
+        {"CastLike", &ONNXImporter2::parseCastLike},
+        {"ConstantOfShape", &ONNXImporter2::parseConstantOfShape},
+        {"ConstantFill", &ONNXImporter2::parseConstantOfShape},
+        {"Gather", &ONNXImporter2::parseGather},
+        {"GatherElements", &ONNXImporter2::parseGatherElements},
+        {"Concat", &ONNXImporter2::parseConcat},
+        {"Loop", &ONNXImporter2::parseLoop},
+        {"Scan", &ONNXImporter2::parseScan},
+        {"If", &ONNXImporter2::parseIf},
+        {"Resize", &ONNXImporter2::parseResize2},
+        {"Size", &ONNXImporter2::parseSize},
+        {"Compress", &ONNXImporter2::parseCompress},
+        {"Col2Im", &ONNXImporter2::parseCol2Im},
+        {"Unique", &ONNXImporter2::parseUnique},
+        {"Trilu", &ONNXImporter2::parseTrilu},
+        {"IsNaN", &ONNXImporter2::parseIsNaN},
+        {"IsInf", &ONNXImporter2::parseIsInf},
+        {"CenterCropPad", &ONNXImporter2::parseCenterCropPad},
+        {"OneHot", &ONNXImporter2::parseOneHot},
+        {"DFT", &ONNXImporter2::parseDFT},
+        {"Det", &ONNXImporter2::parseDet},
+        {"BitCast", &ONNXImporter2::parseBitCast},
+        {"EyeLike", &ONNXImporter2::parseEyeLike},
+        {"ReverseSequence", &ONNXImporter2::parseReverseSequence},
+        {"BlackmanWindow", &ONNXImporter2::parseBlackmanWindow},
+        {"HannWindow", &ONNXImporter2::parseHannWindow},
+        {"HammingWindow", &ONNXImporter2::parseHammingWindow},
+        {"MelWeightMatrix", &ONNXImporter2::parseMelWeightMatrix},
+        {"GridSample", &ONNXImporter2::parseGridSample},
+        {"DeformConv", &ONNXImporter2::parseDeformConv},
+        {"AffineGrid", &ONNXImporter2::parseAffineGrid},
+        {"RoiAlign", &ONNXImporter2::parseRoiAlign},
+        {"Upsample", &ONNXImporter2::parseUpsample},
+        {"BitShift", &ONNXImporter2::parseBitShift},
+        {"TensorScatter", &ONNXImporter2::parseTensorScatter},
+        {"BitwiseAnd", &ONNXImporter2::parseBitwise},
+        {"BitwiseOr", &ONNXImporter2::parseBitwise},
+        {"BitwiseXor", &ONNXImporter2::parseBitwise},
+        {"BitwiseNot", &ONNXImporter2::parseBitwiseNot},
+        {"NonMaxSuppression", &ONNXImporter2::parseNonMaxSuppression},
+        {"Hardmax", &ONNXImporter2::parseSoftMax},
+        {"LogSoftmax", &ONNXImporter2::parseSoftMax},
+        {"Softmax", &ONNXImporter2::parseSoftMax},
+        {"SoftMax", &ONNXImporter2::parseSoftMax},
+        {"DetectionOutput", &ONNXImporter2::parseDetectionOutput},
+        {"PriorBox", &ONNXImporter2::parsePriorBox},
+        {"CumSum", &ONNXImporter2::parseCumSum},
+        {"CumProd", &ONNXImporter2::parseCumProd},
+        {"DepthToSpace", &ONNXImporter2::parseDepthSpaceOps},
+        {"SpaceToDepth", &ONNXImporter2::parseDepthSpaceOps},
+        {"ScatterND", &ONNXImporter2::parseScatter},
+        {"Scatter", &ONNXImporter2::parseScatter},
+        {"ScatterElements", &ONNXImporter2::parseScatter},
+        {"Tile", &ONNXImporter2::parseTile},
+        {"LayerNormalization", &ONNXImporter2::parseLayerNorm},
+        {"GroupNormalization", &ONNXImporter2::parseInstanceNormalization},
+        {"SimplifiedLayerNormalization", &ONNXImporter2::parseRMSNormalization},
+        {"RMSNormalization", &ONNXImporter2::parseRMSNormalization},
+        {"RotaryEmbedding", &ONNXImporter2::parseRotaryEmbedding},
+        {"NegativeLogLikelihoodLoss", &ONNXImporter2::parseNegativeLogLikelihoodLoss},
+        {"SoftmaxCrossEntropyLoss", &ONNXImporter2::parseSoftmaxCrossEntropyLoss},
+        {"SDPA", &ONNXImporter2::parseSDPA},
+        {"Xor", &ONNXImporter2::parseElementWise},
+        {"Or", &ONNXImporter2::parseElementWise},
+        {"And", &ONNXImporter2::parseElementWise},
+        {"Mod", &ONNXImporter2::parseElementWise},
+        {"LessOrEqual", &ONNXImporter2::parseElementWise},
+        {"GreaterOrEqual", &ONNXImporter2::parseElementWise},
+        {"Div", &ONNXImporter2::parseElementWise},
+        {"Mul", &ONNXImporter2::parseElementWise},
+        {"Sub", &ONNXImporter2::parseElementWise},
+        {"Add", &ONNXImporter2::parseElementWise},
+        {"Pow", &ONNXImporter2::parseElementWise},
+        {"Less", &ONNXImporter2::parseElementWise},
+        {"Greater", &ONNXImporter2::parseElementWise},
+        {"Equal", &ONNXImporter2::parseElementWise},
+        {"Mean", &ONNXImporter2::parseElementWise},
+        {"Max", &ONNXImporter2::parseElementWise},
+        {"Min", &ONNXImporter2::parseElementWise},
+        {"Sum", &ONNXImporter2::parseElementWise},
+        {"Where", &ONNXImporter2::parseElementWise},
+        {"Range", &ONNXImporter2::parseRange},
+        {"Einsum", &ONNXImporter2::parseEinsum},
+        {"TopK", &ONNXImporter2::parseTopK2},
+        {"RandomNormalLike", &ONNXImporter2::parseRandomNormalLike},
+    };
+    for (const auto& entry : entries)
+        dispatch[entry.name] = entry.parser;
 
     std::vector<std::string> simpleLayers {
         "Acos", "Acosh", "Asin", "Asinh", "Atan", "Atanh", "Ceil", "Celu", "Cos",
