@@ -10,7 +10,7 @@
 
 namespace cv { namespace dnn {
 
-const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags = {  // start, flags // last=next_start-1
+const std::initializer_list<unicode_entry<uint16_t>> unicode_ranges_flags = {  // start, flags // last=next_start-1
 {0x000000, 0x0080},
 {0x000020, 0x0008},
 {0x000021, 0x0020},
@@ -2315,7 +2315,7 @@ const std::unordered_set<uint32_t> unicode_set_whitespace = {
 };
 
 // list is always in ascending order, to enable binary search
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase = {
+const std::initializer_list<unicode_entry<uint32_t>> unicode_map_lowercase = {
 {0x000041, 0x000061},
 {0x000042, 0x000062},
 {0x000043, 0x000063},
@@ -3752,7 +3752,7 @@ const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase
 };
 
 // list is always in ascending order, to enable binary search
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase = {
+const std::initializer_list<unicode_entry<uint32_t>> unicode_map_uppercase = {
 {0x000061, 0x000041},
 {0x000062, 0x000042},
 {0x000063, 0x000043},
@@ -7036,7 +7036,7 @@ const std::initializer_list<range_nfd> unicode_ranges_nfd = {  // start, last, n
 {0x02FA1D, 0x02FA1D, 0x02A600},
 };
 
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_ranges_spacing_mark = {  // first, last
+const std::initializer_list<unicode_entry<uint32_t>> unicode_ranges_spacing_mark = {  // first, last
 {0x000488, 0x000489},
 {0x000903, 0x000903},
 {0x00093B, 0x00093B},
