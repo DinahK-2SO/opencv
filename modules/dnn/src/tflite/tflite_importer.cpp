@@ -443,43 +443,66 @@ TFLiteImporter::DispatchMap TFLiteImporter::buildDispatchMap()
     if (!dispatch.empty())
         return dispatch;
 
-    dispatch["CONV_2D"] = &TFLiteImporter::parseConvolution;
-    dispatch["DEPTHWISE_CONV_2D"] = &TFLiteImporter::parseDWConvolution;
-    dispatch["ADD"] = dispatch["MUL"] = dispatch["SUB"] =
-        dispatch["SQRT"] = dispatch["DIV"] = dispatch["NEG"] =
-        dispatch["RSQRT"] = dispatch["SQUARED_DIFFERENCE"] =
-        dispatch["MAXIMUM"] = dispatch["MINIMUM"]= &TFLiteImporter::parseEltwise;
-    dispatch["RELU"] = dispatch["PRELU"] = dispatch["HARD_SWISH"] =
-        dispatch["LOGISTIC"] = dispatch["LEAKY_RELU"] = &TFLiteImporter::parseActivation;
-    dispatch["MAX_POOL_2D"] = dispatch["AVERAGE_POOL_2D"] = &TFLiteImporter::parsePooling;
-    dispatch["MaxPoolingWithArgmax2D"] = &TFLiteImporter::parsePoolingWithArgmax;
-    dispatch["MaxUnpooling2D"] = &TFLiteImporter::parseUnpooling;
-    dispatch["PAD"] = &TFLiteImporter::parsePadding;
-    dispatch["PADV2"] = &TFLiteImporter::parsePadding;
-    dispatch["RESHAPE"] = &TFLiteImporter::parseReshape;
-    dispatch["CONCATENATION"] = &TFLiteImporter::parseConcat;
-    dispatch["PACK"] = &TFLiteImporter::parsePack;
-    dispatch["RESIZE_BILINEAR"] = dispatch["RESIZE_NEAREST_NEIGHBOR"] = &TFLiteImporter::parseResize;
-    dispatch["Convolution2DTransposeBias"] = &TFLiteImporter::parseDeconvolution;
-    dispatch["QUANTIZE"] = &TFLiteImporter::parseQuantize;
-    dispatch["DEQUANTIZE"] = &TFLiteImporter::parseDequantize;
-    dispatch["SPLIT"] = &TFLiteImporter::parseSplit;
-    dispatch["FULLY_CONNECTED"] = &TFLiteImporter::parseFullyConnected;
-    dispatch["SOFTMAX"] = &TFLiteImporter::parseSoftmax;
-    dispatch["CAST"] = &TFLiteImporter::parseCast;
-    dispatch["TFLite_Detection_PostProcess"] = &TFLiteImporter::parseDetectionPostProcess;
-    dispatch["TRANSPOSE"] = &TFLiteImporter::parseTranspose;
-    dispatch["STRIDED_SLICE"] = &TFLiteImporter::parseStridedSlice;
-    dispatch["SLICE"] = &TFLiteImporter::parseSlice;
-    dispatch["REDUCE_MAX"] = dispatch["MEAN"] = dispatch["SUM"] = &TFLiteImporter::parseReduce;
-    dispatch["BATCH_MATMUL"] = &TFLiteImporter::parseBatchMatMul;
-    dispatch["TOPK_V2"] = &TFLiteImporter::parseTopK;
-    dispatch["GATHER_ND"] = &TFLiteImporter::parseGatherND;
-    dispatch["SELECT"] = dispatch["SELECT_V2"] = &TFLiteImporter::parseSelect;
-    dispatch["LESS"] = dispatch["LOGICAL_AND"] = dispatch["FLOOR_MOD"] =
-        dispatch["NOT_EQUAL"] = &TFLiteImporter::parseNaryEltwise;
-    dispatch["SIGN"] = &TFLiteImporter::parseSign;
-    dispatch["TRANSPOSE_CONV"] = &TFLiteImporter::parseTransposeConv;
+    static constexpr struct {
+        const char* name;
+        TFLiteImporterNodeParser parser;
+    } entries[] = {
+        {"CONV_2D", &TFLiteImporter::parseConvolution},
+        {"DEPTHWISE_CONV_2D", &TFLiteImporter::parseDWConvolution},
+        {"MINIMUM", &TFLiteImporter::parseEltwise},
+        {"MAXIMUM", &TFLiteImporter::parseEltwise},
+        {"SQUARED_DIFFERENCE", &TFLiteImporter::parseEltwise},
+        {"RSQRT", &TFLiteImporter::parseEltwise},
+        {"NEG", &TFLiteImporter::parseEltwise},
+        {"DIV", &TFLiteImporter::parseEltwise},
+        {"SQRT", &TFLiteImporter::parseEltwise},
+        {"SUB", &TFLiteImporter::parseEltwise},
+        {"MUL", &TFLiteImporter::parseEltwise},
+        {"ADD", &TFLiteImporter::parseEltwise},
+        {"LEAKY_RELU", &TFLiteImporter::parseActivation},
+        {"LOGISTIC", &TFLiteImporter::parseActivation},
+        {"HARD_SWISH", &TFLiteImporter::parseActivation},
+        {"PRELU", &TFLiteImporter::parseActivation},
+        {"RELU", &TFLiteImporter::parseActivation},
+        {"AVERAGE_POOL_2D", &TFLiteImporter::parsePooling},
+        {"MAX_POOL_2D", &TFLiteImporter::parsePooling},
+        {"MaxPoolingWithArgmax2D", &TFLiteImporter::parsePoolingWithArgmax},
+        {"MaxUnpooling2D", &TFLiteImporter::parseUnpooling},
+        {"PAD", &TFLiteImporter::parsePadding},
+        {"PADV2", &TFLiteImporter::parsePadding},
+        {"RESHAPE", &TFLiteImporter::parseReshape},
+        {"CONCATENATION", &TFLiteImporter::parseConcat},
+        {"PACK", &TFLiteImporter::parsePack},
+        {"RESIZE_NEAREST_NEIGHBOR", &TFLiteImporter::parseResize},
+        {"RESIZE_BILINEAR", &TFLiteImporter::parseResize},
+        {"Convolution2DTransposeBias", &TFLiteImporter::parseDeconvolution},
+        {"QUANTIZE", &TFLiteImporter::parseQuantize},
+        {"DEQUANTIZE", &TFLiteImporter::parseDequantize},
+        {"SPLIT", &TFLiteImporter::parseSplit},
+        {"FULLY_CONNECTED", &TFLiteImporter::parseFullyConnected},
+        {"SOFTMAX", &TFLiteImporter::parseSoftmax},
+        {"CAST", &TFLiteImporter::parseCast},
+        {"TFLite_Detection_PostProcess", &TFLiteImporter::parseDetectionPostProcess},
+        {"TRANSPOSE", &TFLiteImporter::parseTranspose},
+        {"STRIDED_SLICE", &TFLiteImporter::parseStridedSlice},
+        {"SLICE", &TFLiteImporter::parseSlice},
+        {"SUM", &TFLiteImporter::parseReduce},
+        {"MEAN", &TFLiteImporter::parseReduce},
+        {"REDUCE_MAX", &TFLiteImporter::parseReduce},
+        {"BATCH_MATMUL", &TFLiteImporter::parseBatchMatMul},
+        {"TOPK_V2", &TFLiteImporter::parseTopK},
+        {"GATHER_ND", &TFLiteImporter::parseGatherND},
+        {"SELECT_V2", &TFLiteImporter::parseSelect},
+        {"SELECT", &TFLiteImporter::parseSelect},
+        {"NOT_EQUAL", &TFLiteImporter::parseNaryEltwise},
+        {"FLOOR_MOD", &TFLiteImporter::parseNaryEltwise},
+        {"LOGICAL_AND", &TFLiteImporter::parseNaryEltwise},
+        {"LESS", &TFLiteImporter::parseNaryEltwise},
+        {"SIGN", &TFLiteImporter::parseSign},
+        {"TRANSPOSE_CONV", &TFLiteImporter::parseTransposeConv},
+    };
+    for (const auto& entry : entries)
+        dispatch[entry.name] = entry.parser;
     return dispatch;
 }
 
