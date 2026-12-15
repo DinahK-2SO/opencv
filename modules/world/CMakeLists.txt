@@ -19,7 +19,15 @@ function(include_one_module m)
 endfunction()
 
 if(NOT OPENCV_INITIAL_PASS)
-  set(ENABLE_PRECOMPILED_HEADERS OFF CACHE INTERNAL "" FORCE)
+  # World combines modules with different private precomp.hpp files. Do not
+  # force one module's headers or feature macros into another module's sources.
+  set(world_msvc_pch OFF)
+  if(ENABLE_PRECOMPILED_HEADERS AND MSVC AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
+      AND CMAKE_GENERATOR MATCHES "^Visual Studio" AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.16"
+      AND NOT OPENCV_SKIP_CMAKE_BUILTIN_PCH)
+    set(world_msvc_pch ON)
+  endif()
+  set(ENABLE_PRECOMPILED_HEADERS OFF)
   project(opencv_world)
 
   # MSVS 2014 (vc14): LINK : fatal error LNK1210: exceeded internal ILK size limit; link with /INCREMENTAL:NO
@@ -86,6 +94,10 @@ ocv_module_include_directories()
 #message(STATUS "${OPENCV_MODULE_${the_module}_HEADERS}")
 #message(STATUS "${OPENCV_MODULE_${the_module}_SOURCES}")
 ocv_create_module(${link_deps})
+
+if(world_msvc_pch)
+  target_precompile_headers(${the_module} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/stl_pch.hpp>")
+endif()
 
 if(";${OPENCV_MODULES_BUILD};" MATCHES ";opencv_viz;" AND OPENCV_MODULE_opencv_viz_IS_PART_OF_WORLD AND NOT (VTK_VERSION VERSION_LESS "8.90.0"))
   vtk_module_autoinit(TARGETS opencv_world MODULES ${VTK_LIBRARIES})
