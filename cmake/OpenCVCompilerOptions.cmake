@@ -262,17 +262,18 @@ if(CV_GCC OR CV_CLANG OR CV_ICX)
     set(WITH_VTK OFF) # There are issues with VTK 6.0
   endif()
 
-  # ThinLTO selects the Clang LTO mode, not a second optimization pass.
-  if(ENABLE_THIN_LTO AND CV_CLANG)
-    add_extra_compiler_option(-flto=thin)
-    if(NOT HAVE_CXX_FLTO_THIN OR NOT HAVE_C_FLTO_THIN)
-      message(FATAL_ERROR "ThinLTO requires -flto=thin support for both C and C++")
-    endif()
-  elseif(ENABLE_LTO)
+  # clang-cl needs one LTO mode, not both -flto and -flto=thin.
+  if(ENABLE_LTO AND NOT (CV_CLANG_CL AND ENABLE_THIN_LTO))
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 12)
       add_extra_compiler_option(-flto=auto)
     else()
       add_extra_compiler_option(-flto)
+    endif()
+  endif()
+  if(ENABLE_THIN_LTO)
+    add_extra_compiler_option(-flto=thin)
+    if(CV_CLANG_CL AND (NOT HAVE_CXX_FLTO_THIN OR NOT HAVE_C_FLTO_THIN))
+      message(FATAL_ERROR "ThinLTO requires -flto=thin support for both C and C++")
     endif()
   endif()
 

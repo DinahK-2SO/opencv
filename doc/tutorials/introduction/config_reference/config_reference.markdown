@@ -222,7 +222,7 @@ More details on CPU optimization options can be found in wiki: https://github.co
 
 ## Profiling, coverage, sanitize, hardening, size optimization {#profiling_coverage_sanitize_hardening_size_optimization}
 
-The following options control instrumentation, hardening and optimization. On this branch, Clang builds default to ThinLTO.
+The following options control instrumentation, hardening and optimization. Only Windows builds with clang-cl default to ThinLTO.
 
 | Option | Compiler | Description |
 | -------| -------- | ----------- |
@@ -230,8 +230,8 @@ The following options control instrumentation, hardening and optimization. On th
 | `ENABLE_COVERAGE` | GCC or Clang | Enable code coverage support. |
 | `OPENCV_ENABLE_MEMORY_SANITIZER` | N/A | Enable several quirks in code to assist memory sanitizer. |
 | `ENABLE_BUILD_HARDENING` | GCC, Clang, MSVC | Enable compiler options which reduce possibility of code exploitation.  |
-| `ENABLE_LTO` | GCC, Clang, MSVC | Enable link-time optimization. Defaults to `ON` for Clang (including clang-cl and Apple Clang) and `OFF` otherwise. |
-| `ENABLE_THIN_LTO` | Clang | Use ThinLTO instead of full LTO. Defaults to `ENABLE_LTO` on first configure. Set both options to `OFF` to disable LTO in an existing build tree. |
+| `ENABLE_LTO` | GCC, Clang, MSVC | Enable link-time optimization. Defaults to `ON` only for clang-cl on Windows. |
+| `ENABLE_THIN_LTO` | Clang | Use ThinLTO instead of full LTO. On first configure this follows `ENABLE_LTO` for Windows clang-cl and defaults to `OFF` elsewhere, including Apple Clang. Set both options to `OFF` to disable LTO in an existing build tree. |
 | `OPENCV_ALGO_HINT_DEFAULT` | Any | Set default OpenCV implementation hint value: `ALGO_HINT_ACCURATE` or `ALGO_HINT_APPROX`. Dangerous! The option  changes behaviour globally and may affect accuracy of many algorithms. |
 
 @see [GCC instrumentation](https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html)
