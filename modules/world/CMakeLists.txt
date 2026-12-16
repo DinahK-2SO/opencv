@@ -87,6 +87,12 @@ ocv_module_include_directories()
 #message(STATUS "${OPENCV_MODULE_${the_module}_SOURCES}")
 ocv_create_module(${link_deps})
 
+if(BUILD_SHARED_LIBS AND CV_CLANG_CL AND AARCH64 AND ENABLE_THIN_LTO
+    AND CMAKE_CXX_COMPILER_VERSION VERSION_EQUAL "24.0.0" AND CMAKE_LINKER MATCHES "(^|/)lld-link(\\.exe)?$")
+  # ThinLTO generates ARM64 code at link time. Keep jump-table offsets full width.
+  target_link_options(opencv_world PRIVATE "$<$<CONFIG:Release>:/mllvm:-aarch64-enable-compress-jump-tables=false>")
+endif()
+
 if(";${OPENCV_MODULES_BUILD};" MATCHES ";opencv_viz;" AND OPENCV_MODULE_opencv_viz_IS_PART_OF_WORLD AND NOT (VTK_VERSION VERSION_LESS "8.90.0"))
   vtk_module_autoinit(TARGETS opencv_world MODULES ${VTK_LIBRARIES})
 endif()
