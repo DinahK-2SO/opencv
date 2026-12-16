@@ -222,7 +222,7 @@ More details on CPU optimization options can be found in wiki: https://github.co
 
 ## Profiling, coverage, sanitize, hardening, size optimization {#profiling_coverage_sanitize_hardening_size_optimization}
 
-The following options control instrumentation, hardening and optimization. Only Windows builds with clang-cl default to ThinLTO.
+The following options control instrumentation, hardening and optimization. On Windows, MSVC Release builds default to whole-program optimization and clang-cl builds default to ThinLTO.
 
 | Option | Compiler | Description |
 | -------| -------- | ----------- |
@@ -230,7 +230,7 @@ The following options control instrumentation, hardening and optimization. Only 
 | `ENABLE_COVERAGE` | GCC or Clang | Enable code coverage support. |
 | `OPENCV_ENABLE_MEMORY_SANITIZER` | N/A | Enable several quirks in code to assist memory sanitizer. |
 | `ENABLE_BUILD_HARDENING` | GCC, Clang, MSVC | Enable compiler options which reduce possibility of code exploitation.  |
-| `ENABLE_LTO` | GCC, Clang, MSVC | Enable link-time optimization. Defaults to `ON` only for clang-cl on Windows. |
+| `ENABLE_LTO` | GCC, Clang, MSVC | Enable link-time optimization. Defaults to `ON` for MSVC and clang-cl on Windows. MSVC uses `/GL` at compile time and `/LTCG` at link time in Release builds. |
 | `ENABLE_THIN_LTO` | Clang | Use ThinLTO instead of full LTO. On first configure this follows `ENABLE_LTO` for Windows clang-cl and defaults to `OFF` elsewhere, including Apple Clang. Set both options to `OFF` to disable LTO in an existing build tree. |
 | `OPENCV_ALGO_HINT_DEFAULT` | Any | Set default OpenCV implementation hint value: `ALGO_HINT_ACCURATE` or `ALGO_HINT_APPROX`. Dangerous! The option  changes behaviour globally and may affect accuracy of many algorithms. |
 
